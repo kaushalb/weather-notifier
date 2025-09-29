@@ -36,7 +36,7 @@ def get_chicago_weather():
         weather_data = response.json()
 
         print(weather_data)
-        
+
         current = weather_data['current']
         
         temperature = current.get('temperature')
@@ -51,6 +51,24 @@ def get_chicago_weather():
     except Exception as e:
         print(f"❌ An unexpected error occurred: {e}")
         return None
+
+def lambda_handler(event, context):
+    """
+    AWS Lambda handler that fetches Chicago weather and returns the current
+    temperature in an API Gateway-compatible response.
+    """
+    temp = get_chicago_weather()
+    if temp is not None:
+        body = f"🌡️ Current temperature in Chicago: {temp}°F"
+        return {
+            "statusCode": 200,
+            "body": body
+        }
+    else:
+        return {
+            "statusCode": 500,
+            "body": "❌ Failed to get weather data"
+        }
 
 if __name__ == '__main__':
     temp = get_chicago_weather()
